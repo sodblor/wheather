@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: beige;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: #fff;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        font-size: 3em;
+        color: black;
+      }
+
+      .search {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+
+      input {
+        padding: 10px 15px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        width: 200px;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        background-color: #ffffff;
+        color: #333;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #f0f0f0;
+      }
+
+      #box {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 30px;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        min-width: 300px;
+        animation: fadeIn 0.5s ease;
+        background-color: pink;
+      }
+
+      #box img {
+        width: 100px;
+        margin: 15px 0;
+      }
+
+      #box h2 {
+        margin-bottom: 10px;
+      }
+
+      #box p {
+        font-size: 18px;
+        margin: 5px 0;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WEATHER</h1>
+
+    <div class="search">
+      <input type="text" id="city" placeholder="Enter city" />
+      <button onclick="Weather()">ENTER</button>
+    </div>
+
+    <div id="box"></div>
+
+    <script>
+      async function Weather() {
+        const city = document.getElementById("city").value;
+        const key = "ffc74c9e41d3cd99bf6bb25a7f582a7a";
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${key}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        const box = document.getElementById("box");
+
+        if (data.cod === 200) {
+          const name = data.name;
+          const temp = data.main.temp;
+          const desc = data.weather[0].description;
+          const icon = data.weather[0].icon;
+          const country = data.sys.country;
+
+          const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+          box.innerHTML = `
+          <h2>${name}, ${country}</h2>
+          <img src="${iconUrl}" alt="${desc}">
+          <p><strong>${temp}°C</strong></p>
+          <p>${desc}</p>
+        `;
+        } else {
+          box.innerHTML = `<p>City not found.</p>`;
+        }
+      }
+
+      document
+        .getElementById("city")
+        .addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            Weather();
+          }
+        });
+    </script>
+  </body>
+</html>
